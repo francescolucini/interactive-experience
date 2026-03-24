@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Interactive Experience</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-2: #1a1a28;
+            --text: #e8e8f0;
+            --text-dim: #6a6a80;
+            --accent: #4ade80;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            --mono: 'Space Mono', monospace;
+            --sans: 'IBM Plex Sans', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100dvh;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none
+        }
+
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            z-index: 10;
+            overflow-y: auto
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            animation: fadeIn .6s ease forwards
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        /* COOKIE */
+        #cookie-screen {
+            background: #f5f5f5;
+            color: #222;
+            justify-content: flex-start;
+            padding: 0
+        }
+
+        .cookie-page-bg {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea20, #764ba220)
+        }
+
+        .cookie-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .cookie-banner {
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px 24px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 -4px 40px rgba(0, 0, 0, .25);
+            animation: slideUp .5s ease
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%)
+            }
+
+            to {
+                transform: translateY(0)
+            }
+        }
+
+        .cookie-banner h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #111
+        }
+
+        .cookie-banner p {
+            font-size: 11.5px;
+            color: #666;
+            line-height: 1.55;
+            margin-bottom: 20px;
+            max-height: 120px;
+            overflow-y: auto
+        }
+
+        .cookie-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .cookie-accept {
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: var(--sans)
+        }
+
+        .cookie-accept:active {
+            transform: scale(.97)
+        }
+
+        .cookie-customize {
+            background: 0;
+            color: #999;
+            border: none;
+            padding: 8px;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: underline;
+            font-family: var(--sans)
+        }
+
+        .customize-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .8);
+            z-index: 150;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px
+        }
+
+        .customize-modal.active {
+            display: flex
+        }
+
+        .customize-inner {
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px 24px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            color: #222
+        }
+
+        .customize-inner h3 {
+            font-size: 16px;
+            margin-bottom: 16px
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px
+        }
+
+        .toggle-row:last-child {
+            border: none
+        }
+
+        .toggle-switch {
+            width: 42px;
+            height: 24px;
+            background: #4f46e5;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform .2s
+        }
+
+        .toggle-switch.off {
+            background: #ccc
+        }
+
+        .toggle-switch.off::after {
+            transform: translateX(-18px)
+        }
+
+        .customize-save {
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            width: 100%;
+            margin-top: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--sans)
+        }
+
+        /* SOUL */
+        .soul-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .92);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px
+        }
+
+        .soul-popup.active {
+            display: flex;
+            animation: glitchIn .3s ease
+        }
+
+        @keyframes glitchIn {
+            0% {
+                opacity: 0;
+                transform: scale(1.1) skewX(2deg)
+            }
+
+            30% {
+                opacity: 1;
+                transform: scale(.98) skewX(-1deg)
+            }
+
+            100% {
+                transform: scale(1) skewX(0)
+            }
+        }
+
+        .soul-popup h1 {
+            font-family: var(--mono);
+            font-size: clamp(20px, 6vw, 36px);
+            color: var(--danger);
+            text-align: center;
+            line-height: 1.3;
+            margin-bottom: 12px;
+            text-shadow: 0 0 30px rgba(239, 68, 68, .5)
+        }
+
+        .soul-popup .subtext {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--text-dim);
+            text-align: center;
+            margin-bottom: 32px
+        }
+
+        .soul-popup .sold-items {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            text-align: left;
+            line-height: 2;
+            margin-bottom: 32px
+        }
+
+        .soul-popup .sold-items span {
+            color: var(--accent)
+        }
+
+        .glitch-text {
+            animation: glitch .1s infinite
+        }
+
+        @keyframes glitch {
+            0% {
+                text-shadow: 2px 0 red, -2px 0 cyan
+            }
+
+            50% {
+                text-shadow: -2px 2px red, 2px -2px cyan
+            }
+
+            100% {
+                text-shadow: 2px 0 red, -2px 0 cyan
+            }
+        }
+
+        .continue-btn {
+            background: 0;
+            border: 1px solid var(--text-dim);
+            color: var(--text);
+            padding: 14px 48px;
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 13px;
+            cursor: pointer
+        }
+
+        .continue-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent)
+        }
+
+        /* CAMERA */
+        #camera-screen {
+            background: var(--bg)
+        }
+
+        .camera-prompt {
+            text-align: center;
+            max-width: 400px
+        }
+
+        .camera-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--surface-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 28px
+        }
+
+        .camera-prompt h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 12px
+        }
+
+        .camera-prompt p {
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 28px;
+            line-height: 1.5
+        }
+
+        .camera-allow-btn {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 40px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--sans);
+            margin-bottom: 12px
+        }
+
+        .camera-allow-btn:active {
+            transform: scale(.97)
+        }
+
+        .camera-skip {
+            background: 0;
+            border: none;
+            color: var(--text-dim);
+            font-size: 12px;
+            cursor: pointer;
+            padding: 8px;
+            font-family: var(--sans)
+        }
+
+        /* ===== SOCIAL FEED QUIZ ===== */
+        #quiz-screen {
+            background: #000;
+            padding: 0;
+            justify-content: flex-start
+        }
+
+        .feed-app {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #222
+        }
+
+        .feed-header .app-logo {
+            font-family: var(--mono);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px
+        }
+
+        .feed-post {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: postIn .4s ease
+        }
+
+        @keyframes postIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        .post-account {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px
+        }
+
+        .post-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #ef4444, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 700
+        }
+
+        .post-user {
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .post-verified {
+            color: var(--blue);
+            font-size: 12px
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #111;
+            position: relative;
+            overflow: hidden
+        }
+
+        .post-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+
+        .post-image-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(transparent 60%, rgba(0, 0, 0, .4))
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 16px;
+            padding: 12px 16px
+        }
+
+        .post-action {
+            background: 0;
+            border: none;
+            color: var(--text);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 0
+        }
+
+        .post-likes {
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px
+        }
+
+        .post-caption {
+            padding: 0 16px 8px;
+            font-size: 12px;
+            color: var(--text-dim);
+            line-height: 1.4
+        }
+
+        .comments-section {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 0 80px
+        }
+
+        .comment-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background .15s
+        }
+
+        .comment-row:active {
+            background: rgba(255, 255, 255, .03)
+        }
+
+        .comment-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--surface-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+            font-weight: 600
+        }
+
+        .comment-body {
+            flex: 1;
+            min-width: 0
+        }
+
+        .comment-user {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 2px
+        }
+
+        .comment-text {
+            font-size: 13px;
+            line-height: 1.4;
+            color: var(--text)
+        }
+
+        .comment-heart {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 4px 0
+        }
+
+        .comment-heart-btn {
+            background: 0;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            transition: transform .2s;
+            color: #555
+        }
+
+        .comment-heart-btn:active {
+            transform: scale(1.3)
+        }
+
+        .comment-heart-btn.liked {
+            color: var(--danger);
+            animation: heartPop .3s ease
+        }
+
+        @keyframes heartPop {
+            0% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.4)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        .comment-heart-count {
+            font-size: 9px;
+            color: #555
+        }
+
+        .feed-progress {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #111;
+            z-index: 50
+        }
+
+        .feed-progress-fill {
+            height: 100%;
+            background: var(--blue);
+            transition: width .5s ease;
+            width: 0%
+        }
+
+        /* QUIZ REVEAL */
+        .quiz-reveal {
+            display: none;
+            text-align: center;
+            max-width: 440px;
+            width: 100%;
+            padding: 24px
+        }
+
+        .quiz-reveal h2 {
+            font-size: 22px;
+            margin-bottom: 20px
+        }
+
+        .profile-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: left;
+            margin-bottom: 20px;
+            border: 1px solid rgba(59, 130, 246, .2)
+        }
+
+        .profile-card .profile-header {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px
+        }
+
+        .profile-axis {
+            margin-bottom: 14px
+        }
+
+        .profile-axis .axis-label {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between
+        }
+
+        .profile-axis .axis-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--surface-2);
+            border-radius: 3px;
+            position: relative
+        }
+
+        .profile-axis .axis-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px;
+            height: 14px;
+            background: var(--blue);
+            border-radius: 50%;
+            border: 2px solid var(--text);
+            transition: left .6s ease
+        }
+
+        .profile-prediction {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.6;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--surface-2)
+        }
+
+        .profile-prediction strong {
+            color: var(--warning)
+        }
+
+        .party-match-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--surface-2)
+        }
+
+        .party-match-title {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--danger);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 14px
+        }
+
+        .party-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px
+        }
+
+        .party-name {
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 100px;
+            text-align: left
+        }
+
+        .party-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: var(--surface-2);
+            border-radius: 4px;
+            overflow: hidden
+        }
+
+        .party-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease .3s
+        }
+
+        .party-pct {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--warning);
+            min-width: 42px;
+            text-align: right
+        }
+
+        .quiz-reveal .punchline {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--warning);
+            line-height: 1.7;
+            margin-bottom: 24px
+        }
+
+        /* BUBBLE */
+        #bubble-screen {
+            background: var(--bg)
+        }
+
+        .bubble-container {
+            width: 100%;
+            max-width: 440px;
+            text-align: center
+        }
+
+        .bubble-question {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4
+        }
+
+        .bubble-sub {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 28px
+        }
+
+        .bubble-choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .bubble-choice {
+            background: var(--surface-2);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px 16px;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--sans)
+        }
+
+        .bubble-choice:active {
+            transform: scale(.96)
+        }
+
+        .bubble-feed {
+            display: none;
+            text-align: left;
+            max-width: 440px;
+            width: 100%
+        }
+
+        .bubble-feed-header {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .feed-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--blue);
+            animation: feedSlide .4s ease both
+        }
+
+        .feed-card:nth-child(2) {
+            animation-delay: .15s
+        }
+
+        .feed-card:nth-child(3) {
+            animation-delay: .3s
+        }
+
+        .feed-card:nth-child(4) {
+            animation-delay: .45s
+        }
+
+        @keyframes feedSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        .feed-card .source {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            margin-bottom: 4px
+        }
+
+        .feed-card .headline {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4
+        }
+
+        .bubble-reveal {
+            display: none;
+            text-align: center;
+            max-width: 440px;
+            width: 100%
+        }
+
+        .bubble-reveal h2 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: var(--warning)
+        }
+
+        .bubble-reveal p {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin-bottom: 28px
+        }
+
+        /* REVEAL */
+        #reveal-screen {
+            background: #000
+        }
+
+        .reveal-container {
+            width: 100%;
+            max-width: 440px;
+            text-align: center
+        }
+
+        .reveal-title {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--danger);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            animation: blink 1s infinite
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        .reveal-photo-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #111;
+            border: 2px solid var(--danger);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px
+        }
+
+        .reveal-photo-frame canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .reveal-photo-frame .no-photo {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--mono);
+            color: var(--text-dim);
+            font-size: 13px;
+            padding: 20px;
+            line-height: 1.6
+        }
+
+        .cctv-overlay {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--danger);
+            opacity: .9
+        }
+
+        .cctv-overlay-right {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--danger);
+            text-align: right
+        }
+
+        .reveal-info {
+            text-align: left;
+            font-family: var(--mono);
+            font-size: 11px;
+            line-height: 2.2;
+            color: var(--text-dim);
+            margin-bottom: 24px;
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid rgba(239, 68, 68, .2)
+        }
+
+        .reveal-info .label {
+            color: var(--danger)
+        }
+
+        .reveal-info .val {
+            color: var(--text)
+        }
+
+        .reveal-footnote {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin-bottom: 24px
+        }
+
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(239, 68, 68, .3);
+            z-index: 300;
+            animation: scanline 3s linear infinite;
+            display: none
+        }
+
+        @keyframes scanline {
+            from {
+                top: 0
+            }
+
+            to {
+                top: 100%
+            }
+        }
+
+        /* TIMER */
+        #timer-screen {
+            background: #000
+        }
+
+        .timer-question {
+            font-size: clamp(18px, 5vw, 26px);
+            font-weight: 300;
+            text-align: center;
+            line-height: 1.5;
+            max-width: 500px;
+            margin-bottom: 48px;
+            opacity: 0;
+            animation: timerFade 3s ease forwards
+        }
+
+        @keyframes timerFade {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .timer-countdown {
+            font-family: var(--mono);
+            font-size: 48px;
+            color: var(--text-dim);
+            opacity: 0;
+            animation: timerFade 2s ease 1.5s forwards
+        }
+
+        .timer-done {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 32px;
+            opacity: 0;
+            transition: opacity 1s ease
+        }
+
+        video {
+            display: none
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scanline" id="scanline"></div>
+    <video id="videoEl" autoplay playsinline></video>
+
+    <!-- COOKIE -->
+    <div class="screen active" id="cookie-screen">
+        <div class="cookie-page-bg">
+            <p style="color:#888;font-size:14px">Loading interactive experience...</p>
+        </div>
+        <div class="cookie-overlay" id="cookie-overlay">
+            <div class="cookie-banner">
+                <h2>🍪 We value your privacy</h2>
+                <p>We and our 847 partners use cookies and similar technologies to store and/or access information on
+                    your device. We process personal data such as IP addresses, cookie identifiers, browsing activity,
+                    device fingerprints, interaction patterns, geolocation data, biometric identifiers, and unique
+                    device signatures for personalized advertising and content, advertising and content measurement,
+                    audience insights, and product development. By clicking "Accept All," you consent to the processing
+                    of your data by us and our partners for the purposes described above, including cross-device
+                    tracking, behavioral profiling, predictive modeling of consumer behavior, third-party data
+                    enrichment, social graph analysis, psychological profiling based on digital footprints, real-time
+                    bidding for your attention, and the perpetual, irrevocable, sublicensable, transferable right to
+                    monetize all derivatives of your behavioral data in perpetuity across all known and
+                    yet-to-be-invented media formats throughout the universe. You may withdraw your consent at any time
+                    by navigating to Settings &rarr; Privacy &rarr; Consent Management &rarr; Advanced Options &rarr;
+                    Data Processing Agreements &rarr; Individual Partner Preferences, and manually deselecting each of
+                    the 847 partners individually, during business hours, while Mercury is in retrograde.</p>
+                <div class="cookie-btn-group">
+                    <button class="cookie-accept" id="cookieAcceptBtn">Accept All</button>
+                    <button class="cookie-customize" id="cookieCustomizeBtn">Customize preferences</button>
+                </div>
+            </div>
+        </div>
+        <div class="customize-modal" id="customizeModal">
+            <div class="customize-inner">
+                <h3>Privacy Preferences</h3>
+                <div class="toggle-row"><span>Strictly Necessary</span>
+                    <div class="toggle-switch" style="pointer-events:none;opacity:.5"></div>
+                </div>
+                <div class="toggle-row"><span>Performance &amp; Analytics</span>
+                    <div class="toggle-switch" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="toggle-row"><span>Behavioral Profiling</span>
+                    <div class="toggle-switch" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="toggle-row"><span>Predictive Modeling</span>
+                    <div class="toggle-switch" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="toggle-row"><span>Psychological Fingerprinting</span>
+                    <div class="toggle-switch" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="toggle-row"><span>Cross-Dimensional Data Sharing</span>
+                    <div class="toggle-switch" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <div class="toggle-row"><span>Soul Harvesting</span>
+                    <div class="toggle-switch" onclick="this.classList.toggle('off')"></div>
+                </div>
+                <button class="customize-save" onclick="acceptCookies()">Save &amp; Accept Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SOUL -->
+    <div class="soul-popup" id="soulPopup">
+        <h1 class="glitch-text">YOU JUST SOLD<br>YOUR SOUL TO<br>FRANCESCO LUCINI</h1>
+        <div class="sold-items"><span>✓</span> Browsing activity &amp; behavioral profiling<br><span>✓</span>
+            Psychological fingerprint<br><span>✓</span> Predictive consumer modeling<br><span>✓</span> Cross-device
+            tracking in perpetuity<br><span>✓</span> Soul (irrevocable, sublicensable)</div>
+        <div class="subtext">You didn't read any of that, did you?</div>
+        <button class="continue-btn" onclick="goToCamera()">Continue &rarr;</button>
+    </div>
+
+    <!-- CAMERA -->
+    <div class="screen" id="camera-screen">
+        <div class="camera-prompt">
+            <div class="camera-icon">📸</div>
+            <h2>Enable Camera</h2>
+            <p>This experience uses your camera for an interactive moment. Allow access to continue with the full
+                experience.</p>
+            <button class="camera-allow-btn" onclick="requestCamera()">Allow Camera Access</button>
+            <button class="camera-skip" onclick="skipCamera()">Skip for now</button>
+        </div>
+    </div>
+
+    <!-- QUIZ AS SOCIAL FEED -->
+    <div class="screen" id="quiz-screen">
+        <div class="feed-app" id="feedApp">
+            <div class="feed-header">
+                <div class="app-logo">FEEDR</div>
+            </div>
+            <div id="feedPostArea"></div>
+            <div class="feed-progress">
+                <div class="feed-progress-fill" id="feedBar"></div>
+            </div>
+        </div>
+        <div class="quiz-reveal" id="quizReveal">
+            <h2>We already know who you are.</h2>
+            <div class="profile-card">
+                <div class="profile-header" id="profileHeader">Your political profile</div>
+                <div id="profileAxes"></div>
+                <div class="profile-prediction" id="profilePrediction"></div>
+                <div class="party-match-section">
+                    <div class="party-match-title">Parties you could vote for</div>
+                    <div id="partyMatches"></div>
+                </div>
+            </div>
+            <div class="punchline" id="quizPunchline"></div>
+            <button class="continue-btn" onclick="goToBubble()">Continue &rarr;</button>
+        </div>
+    </div>
+
+    <!-- BUBBLE -->
+    <div class="screen" id="bubble-screen">
+        <div class="bubble-container" id="bubbleQuestion">
+            <div class="bubble-question">Social media has made<br>society better.</div>
+            <div class="bubble-sub">What do you believe?</div>
+            <div class="bubble-choices">
+                <button class="bubble-choice" onclick="bubbleChoose('agree')">Agree</button>
+                <button class="bubble-choice" onclick="bubbleChoose('disagree')">Disagree</button>
+            </div>
+        </div>
+        <div class="bubble-feed" id="bubbleFeed">
+            <div class="bubble-feed-header">Your personalized feed</div>
+            <div id="feedCards"></div>
+        </div>
+        <div class="bubble-reveal" id="bubbleReveal">
+            <h2>You only saw what you already believed.</h2>
+            <p>Everyone who agreed saw positive articles. Everyone who disagreed saw negative ones. Same question,
+                opposite realities. This is how filter bubbles work.</p>
+            <button class="continue-btn" onclick="goToReveal()">Continue &rarr;</button>
+        </div>
+    </div>
+
+    <!-- REVEAL -->
+    <div class="screen" id="reveal-screen">
+        <div class="reveal-container">
+            <div class="reveal-title">&bull; REC &mdash; SUBJECT IDENTIFIED</div>
+            <div class="reveal-photo-frame">
+                <canvas id="revealCanvas"></canvas>
+                <div class="no-photo" id="noPhotoMsg" style="display:none">CAMERA ACCESS DENIED<br><br><span
+                        style="color:var(--accent)">You were among the few who said no.</span><br>Most people click
+                    "Allow" without thinking.</div>
+                <div class="cctv-overlay" id="cctvLeft"></div>
+                <div class="cctv-overlay-right" id="cctvRight"></div>
+            </div>
+            <div class="reveal-info" id="revealInfo"></div>
+            <div class="reveal-footnote">All of this was collected the moment you opened this page.<br>No permissions
+                were needed.</div>
+            <button class="continue-btn" onclick="goToTimer()">Continue &rarr;</button>
+        </div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="screen" id="timer-screen">
+        <div class="timer-question">How many times today did you make<br>these same choices without thinking?</div>
+        <div class="timer-countdown" id="timerCountdown">30</div>
+        <div class="timer-done" id="timerDone">You can put the phone down now.</div>
+    </div>
+
+    <script>
+        var capturedPhoto = null, cameraGranted = false, collectedData = {}, startTime = new Date();
+
+        // DATA
+        (function () {
+            var ua = navigator.userAgent, d = new Date();
+            collectedData.date = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            collectedData.time = d.toLocaleTimeString('en-GB');
+            collectedData.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            collectedData.language = navigator.language;
+            collectedData.platform = navigator.platform;
+            collectedData.screenRes = screen.width + '\u00d7' + screen.height;
+            collectedData.cores = navigator.hardwareConcurrency || '?';
+            collectedData.online = navigator.onLine;
+            if (navigator.connection) collectedData.connection = navigator.connection.effectiveType || '?';
+            if (navigator.getBattery) navigator.getBattery().then(function (b) { collectedData.battery = Math.round(b.level * 100) + '%'; collectedData.charging = b.charging ? 'Yes' : 'No' }).catch(function () { });
+            if (/iPhone/.test(ua)) collectedData.device = 'iPhone';
+            else if (/iPad/.test(ua)) collectedData.device = 'iPad';
+            else if (/Android/.test(ua)) collectedData.device = 'Android';
+            else if (/Mac/.test(ua)) collectedData.device = 'Mac';
+            else if (/Windows/.test(ua)) collectedData.device = 'Windows PC';
+            else collectedData.device = 'Unknown';
+            if (/Chrome\//.test(ua) && !/Edg/.test(ua)) collectedData.browser = 'Chrome';
+            else if (/Safari\//.test(ua) && !/Chrome/.test(ua)) collectedData.browser = 'Safari';
+            else if (/Firefox\//.test(ua)) collectedData.browser = 'Firefox';
+            else if (/Edg\//.test(ua)) collectedData.browser = 'Edge';
+            else collectedData.browser = 'Unknown';
+            var lang = (navigator.language || '').toLowerCase();
+            if (lang.startsWith('nl')) collectedData.nationality = 'Dutch';
+            else if (lang.startsWith('cs')) collectedData.nationality = 'Czech';
+            else if (lang.startsWith('es')) collectedData.nationality = 'Colombian';
+            else if (lang.startsWith('it')) collectedData.nationality = 'Italian';
+            else if (lang.startsWith('de')) collectedData.nationality = 'German';
+            else if (lang.startsWith('fr')) collectedData.nationality = 'French';
+            else if (lang.startsWith('pt')) collectedData.nationality = 'Brazilian';
+            else collectedData.nationality = null;
+        })();
+
+        function showScreen(id) { document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active') }); document.getElementById(id).classList.add('active') }
+
+        // COOKIES
+        document.getElementById('cookieAcceptBtn').addEventListener('click', acceptCookies);
+        document.getElementById('cookieCustomizeBtn').addEventListener('click', function () { document.getElementById('customizeModal').classList.add('active') });
+        function acceptCookies() { document.getElementById('customizeModal').classList.remove('active'); document.getElementById('cookie-overlay').style.display = 'none'; setTimeout(function () { document.getElementById('soulPopup').classList.add('active') }, 400) }
+
+        // CAMERA
+        function goToCamera() { document.getElementById('soulPopup').classList.remove('active'); showScreen('camera-screen') }
+        function requestCamera() {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }).then(function (stream) {
+                var video = document.getElementById('videoEl'); video.srcObject = stream; cameraGranted = true;
+                video.onloadedmetadata = function () {
+                    video.play(); setTimeout(function () {
+                        var c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+                        c.getContext('2d').drawImage(video, 0, 0); capturedPhoto = c;
+                        stream.getTracks().forEach(function (t) { t.stop() }); goToQuiz()
+                    }, 800)
+                }
+            }).catch(function () { cameraGranted = false; goToQuiz() })
+        }
+        function skipCamera() { cameraGranted = false; goToQuiz() }
+
+        // ===== SOCIAL FEED QUIZ =====
+        var scores = { openness: 50, authority: 50, individualism: 50, trust: 50 };
+
+        var fakeUsers = ['emma_v', 'dk.thoughts', 'lucas.mrnz', 'sofia_r', 'max.dsgn', 'anna.kz', 'tomas_91', 'mila.co', 'jan.eth', 'clara.x'];
+        var fakeAvatarColors = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#e67e22', '#1abc9c', '#e84393', '#0984e3', '#fdcb6e', '#6c5ce7'];
+
+        var questions = [
+            {
+                img: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=600&h=450&fit=crop',
+                account: 'globalreport',
+                caption: 'Thousands at the border. 10,000 refugees expected this year.',
+                likes: 12847,
+                options: [
+                    { text: 'Everyone deserves safety. Open the borders.', scores: { openness: 15, trust: 12 } },
+                    { text: 'We should help, but with a serious integration plan.', scores: { openness: 5, authority: 5, trust: 5 } },
+                    { text: 'Take care of our own first, then we\u2019ll see.', scores: { openness: -8, authority: 8 } },
+                    { text: 'We simply cannot afford this. Close the borders.', scores: { openness: -15, authority: 12 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1558002038-1055907df827?w=600&h=450&fit=crop',
+                account: 'techwatch.io',
+                caption: 'City installs 4,000 facial recognition cameras. Crime drops 40%.',
+                likes: 8432,
+                options: [
+                    { text: 'Absolute safety is worth any trade-off.', scores: { authority: 18, trust: 8 } },
+                    { text: 'Only in high-risk areas, with strict oversight.', scores: { authority: 8, trust: 5 } },
+                    { text: 'Too dangerous \u2014 who watches the watchers?', scores: { authority: -8, individualism: 8 } },
+                    { text: 'This is straight-up dystopia. Never.', scores: { authority: -18, individualism: 12 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=600&h=450&fit=crop',
+                account: 'policynow',
+                caption: 'Country becomes first to fully legalize all recreational drugs.',
+                likes: 23105,
+                options: [
+                    { text: 'Finally. Legalize, regulate, tax. Prohibition never works.', scores: { openness: 12, authority: -12, individualism: 8 } },
+                    { text: 'Decriminalize personal use, but keep dealing illegal.', scores: { openness: 5, authority: -5 } },
+                    { text: 'Only soft drugs. Hard substances stay banned.', scores: { authority: 5, openness: -5 } },
+                    { text: 'Keep them all illegal. Full enforcement.', scores: { authority: 15, openness: -12 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&h=450&fit=crop',
+                account: 'econ.brief',
+                caption: 'Top 0.01% now own more than bottom 50% combined.',
+                likes: 45290,
+                options: [
+                    { text: 'No one should have that much while others starve.', scores: { individualism: -15, trust: 8 } },
+                    { text: 'Tax them heavily, fund public services.', scores: { individualism: -8, authority: 8 } },
+                    { text: 'They earned it, but should give back voluntarily.', scores: { individualism: 8, trust: 5 } },
+                    { text: 'Their money, their rules. Stay out of it.', scores: { individualism: 15, trust: -10 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&h=450&fit=crop',
+                account: 'parentvoices',
+                caption: 'Schools introduce gender identity lessons starting at age 6.',
+                likes: 67831,
+                options: [
+                    { text: 'Great. The sooner they understand diversity, the better.', scores: { openness: 15, authority: -10 } },
+                    { text: 'Maybe in high school, when they can think critically about it.', scores: { openness: 5, authority: 5 } },
+                    { text: 'This should be up to parents, not schools.', scores: { authority: 8, individualism: 8, openness: -8 } },
+                    { text: 'Keep it out of school entirely.', scores: { openness: -15, authority: 12 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=450&fit=crop',
+                account: 'neighbrs',
+                caption: 'When a new family from abroad moves in next door.',
+                likes: 3921,
+                options: [
+                    { text: 'Love it. Diversity makes everything richer.', scores: { openness: 15, trust: 10 } },
+                    { text: 'Curious! Hope we get to know each other.', scores: { openness: 8, trust: 5 } },
+                    { text: 'Fine, as long as they respect how we do things here.', scores: { openness: -5, authority: 8 } },
+                    { text: 'Worried about how the neighborhood will change.', scores: { openness: -15, authority: 10 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=600&h=450&fit=crop',
+                account: 'freespeech.daily',
+                caption: 'Platform bans controversial influencer. 4M followers gone overnight.',
+                likes: 91204,
+                options: [
+                    { text: 'Speech should be absolute, even when it hurts.', scores: { individualism: 15, authority: -12 } },
+                    { text: 'Free speech yes, but hate speech crosses a line.', scores: { individualism: 5, authority: 5 } },
+                    { text: 'Platforms should moderate way more aggressively.', scores: { authority: 12, individualism: -8 } },
+                    { text: 'Some ideas are too dangerous to exist publicly.', scores: { authority: 15, individualism: -12 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?w=600&h=450&fit=crop',
+                account: 'climatescope',
+                caption: 'Factory shut down for pollution. 2,000 jobs lost in a day.',
+                likes: 15672,
+                options: [
+                    { text: 'Good. The planet cannot wait for compromises.', scores: { openness: 12, authority: 10 } },
+                    { text: 'Transition to green, but do it gradually.', scores: { openness: 5, trust: 5 } },
+                    { text: 'Economy first. Go green when we can afford it.', scores: { individualism: 10, trust: -5 } },
+                    { text: 'Climate panic is exaggerated. Focus on growth.', scores: { openness: -15, individualism: 12 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1529686342540-1b43aec0df75?w=600&h=450&fit=crop',
+                account: 'humanthoughts',
+                caption: '"People are fundamentally good." Agree?',
+                likes: 28456,
+                options: [
+                    { text: 'Absolutely. Humans are good at heart.', scores: { trust: 18 } },
+                    { text: 'Most try to do the right thing, most of the time.', scores: { trust: 8 } },
+                    { text: 'People are decent when it\u2019s convenient for them.', scores: { trust: -8, individualism: 5 } },
+                    { text: 'Everyone acts in pure self-interest. Always.', scores: { trust: -18, individualism: 10 } }
+                ]
+            },
+            {
+                img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=450&fit=crop',
+                account: 'identity.lab',
+                caption: 'What makes you, you?',
+                likes: 6102,
+                options: [
+                    { text: 'I am what I choose to be. Nothing else.', scores: { individualism: 15, openness: 5 } },
+                    { text: 'My experiences shaped me, but I choose my own path.', scores: { individualism: 8 } },
+                    { text: 'I\u2019m mostly a product of my culture and upbringing.', scores: { individualism: -8, authority: 5 } },
+                    { text: 'My roots, my family, my land. That\u2019s who I am.', scores: { individualism: -15, authority: 10 } }
+                ]
+            }
+        ];
+
+        var currentQ = 0;
+
+        function goToQuiz() {
+            showScreen('quiz-screen');
+            renderFeedPost();
+        }
+
+        function renderFeedPost() {
+            var q = questions[currentQ];
+            document.getElementById('feedBar').style.width = ((currentQ) / questions.length * 100) + '%';
+
+            // Pick 4 random fake users for comments
+            var shuffled = fakeUsers.slice().sort(function () { return Math.random() - .5 });
+            var area = document.getElementById('feedPostArea');
+            var html = '<div class="feed-post" id="currentPost">';
+            html += '<div class="post-account"><div class="post-avatar">' + q.account[0].toUpperCase() + '</div><div><span class="post-user">' + q.account + '</span> <span class="post-verified">\u2713</span></div></div>';
+            html += '<div class="post-image"><img src="' + q.img + '" alt="" crossorigin="anonymous" onerror="this.style.display=\'none\'"><div class="post-image-overlay"></div></div>';
+            html += '<div class="post-actions"><span class="post-action">\u2661</span><span class="post-action">\ud83d\udcac</span><span class="post-action">\u21aa</span></div>';
+            html += '<div class="post-likes">' + q.likes.toLocaleString() + ' likes</div>';
+            html += '<div class="post-caption"><strong>' + q.account + '</strong> ' + q.caption + '</div>';
+            html += '<div class="comments-section">';
+            q.options.forEach(function (opt, i) {
+                var user = shuffled[i];
+                var colorIdx = fakeUsers.indexOf(user);
+                var initials = user.substring(0, 2).toUpperCase();
+                var fakeLikes = Math.floor(Math.random() * 200) + 10;
+                html += '<div class="comment-row" id="comment-' + i + '" onclick="selectComment(' + i + ')">';
+                html += '<div class="comment-avatar" style="background:' + fakeAvatarColors[colorIdx] + '">' + initials + '</div>';
+                html += '<div class="comment-body"><div class="comment-user">' + user + '</div><div class="comment-text">' + opt.text + '</div></div>';
+                html += '<div class="comment-heart"><button class="comment-heart-btn" id="heart-' + i + '">\u2661</button><span class="comment-heart-count">' + fakeLikes + '</span></div>';
+                html += '</div>';
+            });
+            html += '</div></div>';
+            area.innerHTML = html;
+        }
+
+        function selectComment(idx) {
+            if (document.querySelector('.comment-heart-btn.liked')) return; // already selected
+            var q = questions[currentQ], opt = q.options[idx];
+            for (var k in opt.scores) scores[k] = Math.max(0, Math.min(100, scores[k] + opt.scores[k]));
+
+            // Animate heart
+            var heart = document.getElementById('heart-' + idx);
+            heart.textContent = '\u2764\ufe0f';
+            heart.classList.add('liked');
+
+            // Dim other comments
+            questions[currentQ].options.forEach(function (_, i) {
+                if (i !== idx) document.getElementById('comment-' + i).style.opacity = '0.3';
+            });
+
+            setTimeout(function () {
+                currentQ++;
+                if (currentQ < questions.length) {
+                    renderFeedPost();
+                } else {
+                    showQuizReveal();
+                }
+            }, 800);
+        }
+
+        // PARTY DB
+        var partyDB = {
+            nl: [
+                { name: 'GroenLinks-PvdA', p: { openness: 82, authority: 42, individualism: 30, trust: 65 }, color: '#2ecc71' },
+                { name: 'D66', p: { openness: 75, authority: 30, individualism: 62, trust: 65 }, color: '#00a651' },
+                { name: 'Volt', p: { openness: 85, authority: 28, individualism: 50, trust: 72 }, color: '#582c83' },
+                { name: 'VVD', p: { openness: 45, authority: 45, individualism: 78, trust: 40 }, color: '#ff6f00' },
+                { name: 'CDA', p: { openness: 38, authority: 55, individualism: 45, trust: 55 }, color: '#007c5e' },
+                { name: 'SP', p: { openness: 55, authority: 50, individualism: 20, trust: 45 }, color: '#ee1d23' },
+                { name: 'PVV', p: { openness: 15, authority: 75, individualism: 60, trust: 20 }, color: '#003da5' },
+                { name: 'BBB', p: { openness: 25, authority: 52, individualism: 58, trust: 35 }, color: '#93c83e' },
+                { name: 'NSC', p: { openness: 42, authority: 50, individualism: 48, trust: 52 }, color: '#1e3a5f' },
+                { name: 'SGP', p: { openness: 12, authority: 72, individualism: 35, trust: 50 }, color: '#f47920' }
+            ],
+            cs: [
+                { name: 'Pir\u00e1ti', p: { openness: 80, authority: 25, individualism: 55, trust: 65 }, color: '#000' },
+                { name: 'STAN', p: { openness: 55, authority: 40, individualism: 50, trust: 60 }, color: '#009640' },
+                { name: 'TOP 09', p: { openness: 60, authority: 35, individualism: 65, trust: 55 }, color: '#6c3f98' },
+                { name: 'ODS', p: { openness: 40, authority: 48, individualism: 75, trust: 40 }, color: '#004494' },
+                { name: 'ANO', p: { openness: 35, authority: 60, individualism: 55, trust: 35 }, color: '#261160' },
+                { name: 'SPD', p: { openness: 15, authority: 75, individualism: 50, trust: 20 }, color: '#003865' }
+            ],
+            co: [
+                { name: 'Pacto Hist\u00f3rico', p: { openness: 72, authority: 52, individualism: 22, trust: 55 }, color: '#e6332a' },
+                { name: 'Alianza Verde', p: { openness: 75, authority: 35, individualism: 35, trust: 62 }, color: '#00a651' },
+                { name: 'Partido Liberal', p: { openness: 48, authority: 48, individualism: 55, trust: 42 }, color: '#e30613' },
+                { name: 'Partido Conservador', p: { openness: 22, authority: 68, individualism: 50, trust: 42 }, color: '#0054a6' },
+                { name: 'Cambio Radical', p: { openness: 38, authority: 52, individualism: 65, trust: 38 }, color: '#004e92' },
+                { name: 'Centro Democr\u00e1tico', p: { openness: 20, authority: 72, individualism: 70, trust: 28 }, color: '#00285e' },
+                { name: 'Colombia Humana', p: { openness: 78, authority: 48, individualism: 18, trust: 58 }, color: '#ffd700' }
+            ],
+            it: [
+                { name: 'PD', p: { openness: 70, authority: 42, individualism: 30, trust: 60 }, color: '#e2001a' },
+                { name: 'M5S', p: { openness: 58, authority: 48, individualism: 28, trust: 38 }, color: '#ffeb3b' },
+                { name: 'AVS', p: { openness: 85, authority: 35, individualism: 22, trust: 68 }, color: '#2ecc71' },
+                { name: '+Europa', p: { openness: 75, authority: 20, individualism: 62, trust: 65 }, color: '#003399' },
+                { name: 'Azione', p: { openness: 65, authority: 30, individualism: 58, trust: 60 }, color: '#1a73e8' },
+                { name: 'Italia Viva', p: { openness: 60, authority: 35, individualism: 60, trust: 50 }, color: '#ff6d00' },
+                { name: 'Forza Italia', p: { openness: 28, authority: 58, individualism: 72, trust: 32 }, color: '#0087dc' },
+                { name: 'Fratelli d\'Italia', p: { openness: 15, authority: 78, individualism: 55, trust: 25 }, color: '#003865' },
+                { name: 'Lega', p: { openness: 12, authority: 75, individualism: 60, trust: 20 }, color: '#008c45' }
+            ],
+            fallback: [
+                { name: 'Progressive Left', p: { openness: 82, authority: 40, individualism: 28, trust: 65 }, color: '#e6332a' },
+                { name: 'Green', p: { openness: 80, authority: 35, individualism: 32, trust: 68 }, color: '#00a651' },
+                { name: 'Centrist Liberal', p: { openness: 60, authority: 35, individualism: 62, trust: 55 }, color: '#f59e0b' },
+                { name: 'Conservative', p: { openness: 28, authority: 65, individualism: 65, trust: 32 }, color: '#004494' },
+                { name: 'Libertarian', p: { openness: 55, authority: 15, individualism: 85, trust: 35 }, color: '#f5c518' }
+            ]
+        };
+
+        function getPartySet() {
+            var nat = collectedData.nationality;
+            if (nat === 'Dutch') return partyDB.nl;
+            if (nat === 'Czech') return partyDB.cs;
+            if (nat === 'Colombian') return partyDB.co;
+            if (nat === 'Italian') return partyDB.it;
+            return partyDB.fallback;
+        }
+
+        function computePartyMatches() {
+            var parties = getPartySet();
+            var results = parties.map(function (party) {
+                var dist = Math.sqrt(Math.pow(scores.openness - party.p.openness, 2) + Math.pow(scores.authority - party.p.authority, 2) + Math.pow(scores.individualism - party.p.individualism, 2) + Math.pow(scores.trust - party.p.trust, 2));
+                var maxDist = Math.sqrt(4 * 100 * 100);
+                return { name: party.name, match: Math.round((1 - dist / maxDist) * 100), color: party.color };
+            });
+            results.sort(function (a, b) { return b.match - a.match });
+            return results.slice(0, 3);
+        }
+
+        function showQuizReveal() {
+            document.getElementById('feedApp').style.display = 'none';
+            var reveal = document.getElementById('quizReveal'); reveal.style.display = 'block';
+            document.getElementById('profileHeader').textContent = 'Your political profile \u2014 10 likes, ~90 seconds';
+            var ac = document.getElementById('profileAxes');
+            [{ label: ['Traditional', 'Progressive'], key: 'openness' }, { label: ['Libertarian', 'Authoritarian'], key: 'authority' }, { label: ['Collectivist', 'Individualist'], key: 'individualism' }, { label: ['Skeptical', 'Trusting'], key: 'trust' }].forEach(function (a) {
+                ac.innerHTML += '<div class="profile-axis"><div class="axis-label"><span>' + a.label[0] + '</span><span>' + a.label[1] + '</span></div><div class="axis-bar"><div class="axis-dot" style="left:' + scores[a.key] + '%"></div></div></div>';
+            });
+            var pred = '', nat = collectedData.nationality;
+            if (nat) pred += 'Based on your browser language, you are likely <strong>' + nat + '</strong>. ';
+            if (scores.openness > 60 && scores.authority < 45) pred += 'You likely lean <strong>progressive/liberal</strong>.';
+            else if (scores.openness < 40 && scores.authority > 55) pred += 'You likely lean <strong>conservative</strong>.';
+            else if (scores.individualism > 60 && scores.authority < 40) pred += 'You likely lean <strong>libertarian</strong>.';
+            else pred += 'Your profile is <strong>centrist/pragmatic</strong>.';
+            document.getElementById('profilePrediction').innerHTML = pred;
+
+            var matches = computePartyMatches();
+            var pm = document.getElementById('partyMatches'); pm.innerHTML = '';
+            matches.forEach(function (m, i) {
+                pm.innerHTML += '<div class="party-row"><div class="party-name">' + m.name + '</div><div class="party-bar-bg"><div class="party-bar-fill" style="width:0%;background:' + m.color + '" id="pbar' + i + '"></div></div><div class="party-pct" id="ppct' + i + '">0%</div></div>';
+            });
+            setTimeout(function () { matches.forEach(function (m, i) { document.getElementById('pbar' + i).style.width = m.match + '%'; document.getElementById('ppct' + i).textContent = m.match + '%' }) }, 100);
+
+            var punch = nat
+                ? '10 likes and your system language. That\'s all it took.<br>Cambridge Analytica used 5 Facebook likes to do the same.'
+                : '10 likes. That\'s all it took.<br>Cambridge Analytica used 5 Facebook likes to do the same.';
+            document.getElementById('quizPunchline').innerHTML = punch;
+        }
+
+        // BUBBLE
+        function goToBubble() { showScreen('bubble-screen') }
+        var feedContent = {
+            agree: [
+                { source: 'MIT Technology Review', headline: 'How social media helped organize the largest climate protests in history' },
+                { source: 'Harvard Business Review', headline: 'Small businesses using social media grow 2\u00d7 faster' },
+                { source: 'The Guardian', headline: 'Social media reunites family separated for 30 years' },
+                { source: 'Wired', headline: 'Study: social platforms are the primary tool for democratic movements' }
+            ],
+            disagree: [
+                { source: 'The Atlantic', headline: 'Teen depression has skyrocketed since 2012 \u2014 the year smartphones became ubiquitous' },
+                { source: 'Nature', headline: 'Study links social media use to measurable decline in attention span' },
+                { source: 'BBC', headline: 'Whistleblower reveals algorithm deliberately amplifies outrage' },
+                { source: 'New York Times', headline: 'How recommendation engines radicalized a generation of young men' }
+            ]
+        };
+        function bubbleChoose(choice) {
+            document.getElementById('bubbleQuestion').style.display = 'none';
+            var feed = document.getElementById('bubbleFeed'); feed.style.display = 'block';
+            var cards = feedContent[choice], c = document.getElementById('feedCards'); c.innerHTML = '';
+            cards.forEach(function (x) { var d = document.createElement('div'); d.className = 'feed-card'; d.innerHTML = '<div class="source">' + x.source + '</div><div class="headline">' + x.headline + '</div>'; c.appendChild(d) });
+            setTimeout(function () { feed.style.display = 'none'; document.getElementById('bubbleReveal').style.display = 'block' }, 5000);
+        }
+
+        // REVEAL
+        function goToReveal() {
+            showScreen('reveal-screen'); document.getElementById('scanline').style.display = 'block';
+            var canvas = document.getElementById('revealCanvas'), ctx = canvas.getContext('2d');
+            if (capturedPhoto) { canvas.width = capturedPhoto.width; canvas.height = capturedPhoto.height; ctx.drawImage(capturedPhoto, 0, 0); ctx.fillStyle = 'rgba(0,20,0,0.3)'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.strokeStyle = 'rgba(0,255,0,0.05)'; for (var y = 0; y < canvas.height; y += 3) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke() } }
+            else { document.getElementById('noPhotoMsg').style.display = 'flex'; canvas.style.display = 'none' }
+            document.getElementById('cctvLeft').innerHTML = '\u25cf REC<br>' + collectedData.date + '<br>' + collectedData.time;
+            document.getElementById('cctvRight').innerHTML = 'CAM 01<br>' + collectedData.device;
+            setInterval(function () { document.getElementById('cctvLeft').innerHTML = '\u25cf REC<br>' + collectedData.date + '<br>' + new Date().toLocaleTimeString('en-GB') }, 1000);
+            var info = document.getElementById('revealInfo'), elapsed = Math.round((new Date() - startTime) / 1000);
+            var h = '<span class="label">DEVICE</span> <span class="val">' + collectedData.device + '</span><br>' + '<span class="label">BROWSER</span> <span class="val">' + collectedData.browser + '</span><br>' + '<span class="label">OS</span> <span class="val">' + collectedData.platform + '</span><br>' + '<span class="label">SCREEN</span> <span class="val">' + collectedData.screenRes + ' @' + window.devicePixelRatio + 'x</span><br>' + '<span class="label">LANGUAGE</span> <span class="val">' + collectedData.language + '</span><br>';
+            if (collectedData.nationality) h += '<span class="label">NATIONALITY</span> <span class="val" style="color:var(--warning)">' + collectedData.nationality + ' (guessed)</span><br>';
+            h += '<span class="label">TIMEZONE</span> <span class="val">' + collectedData.timezone + '</span><br>' + '<span class="label">CAMERA</span> <span class="val">' + (cameraGranted ? '🔴 ACCESS GRANTED' : 'Denied') + '</span><br>';
+            if (collectedData.connection) h += '<span class="label">CONNECTION</span> <span class="val">' + collectedData.connection + '</span><br>';
+            if (collectedData.battery) h += '<span class="label">BATTERY</span> <span class="val">' + collectedData.battery + (collectedData.charging === 'Yes' ? ' \u26a1' : '') + '</span><br>';
+            h += '<span class="label">CORES</span> <span class="val">' + collectedData.cores + '</span><br>' + '<span class="label">TIME ON PAGE</span> <span class="val">' + elapsed + 's</span><br>' + '<span class="label">POLITICAL PROFILE</span> <span class="val" style="color:var(--warning)">Generated from 10 likes</span>';
+            info.innerHTML = h;
+        }
+
+        // TIMER
+        function goToTimer() {
+            document.getElementById('scanline').style.display = 'none'; showScreen('timer-screen');
+            var rem = 30, el = document.getElementById('timerCountdown'), done = document.getElementById('timerDone');
+            var iv = setInterval(function () { rem--; el.textContent = rem; if (rem <= 0) { clearInterval(iv); el.style.display = 'none'; done.style.opacity = '1' } }, 1000);
+        }
+
+        // BEFOREUNLOAD
+        window.addEventListener('beforeunload', function (e) { e.preventDefault(); e.returnValue = 'Trying to leave? Instagram does the same thing when you try to close it.' });
+    </script>
+</body>
+
+</html>
